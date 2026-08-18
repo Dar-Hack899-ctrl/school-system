@@ -1,0 +1,94 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEditMode() ? 'تعديل بيانات معلم' : 'إضافة معلم جديد' }}</h2>
+  </div>
+  <a routerLink="/teachers" class="btn btn-outline">→ عودة للقائمة</a>
+</div>
+
+<div class="card form-card">
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h3 class="section-title">بيانات الحساب</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="name">الاسم الكامل</label>
+          <input id="name" type="text" formControlName="name" class="form-control" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <div class="form-error">الاسم مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">البريد الإلكتروني</label>
+          <input id="email" type="email" formControlName="email" class="form-control" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <div class="form-error">بريد إلكتروني صحيح مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">رقم الهاتف</label>
+          <input id="phone" type="text" formControlName="phone" class="form-control" placeholder="اختياري" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">كلمة المرور</label>
+          <input id="password" type="password" formControlName="password" class="form-control"
+                 [placeholder]="isEditMode() ? 'اتركه فارغاً لعدم التغيير' : 'اتركه فارغاً لتوليد كلمة مرور تلقائياً'" />
+        </div>
+      </div>
+
+      <h3 class="section-title">البيانات الوظيفية</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="employee_number">الرقم الوظيفي</label>
+          <input id="employee_number" type="text" formControlName="employee_number" class="form-control" />
+          @if (form.controls.employee_number.invalid && form.controls.employee_number.touched) {
+            <div class="form-error">الرقم الوظيفي مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="specialization">التخصص</label>
+          <input id="specialization" type="text" formControlName="specialization" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hire_date">تاريخ التعيين</label>
+          <input id="hire_date" type="date" formControlName="hire_date" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="max_weekly_periods">الحد الأقصى للحصص الأسبوعية</label>
+          <input id="max_weekly_periods" type="number" formControlName="max_weekly_periods" class="form-control" min="1" max="40" />
+        </div>
+
+        <div class="form-group form-grid-full">
+          <label class="checkbox-chip" [class.checked]="form.controls.is_active.value">
+            <input type="checkbox" formControlName="is_active" />
+            الحساب نشط (يستطيع تسجيل الدخول)
+          </label>
+        </div>
+      </div>
+
+      <h3 class="section-title">المواد التي يُدرّسها</h3>
+      <div class="checkbox-list">
+        @for (subject of allSubjects(); track subject.id) {
+          <label class="checkbox-chip" [class.checked]="selectedSubjectIds().has(subject.id)">
+            <input type="checkbox" [checked]="selectedSubjectIds().has(subject.id)" (change)="toggleSubject(subject.id)" />
+            {{ subject.name }}
+          </label>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+        </button>
+        <a routerLink="/teachers" class="btn btn-outline">إلغاء</a>
+      </div>
+    </form>
+  }
+</div>

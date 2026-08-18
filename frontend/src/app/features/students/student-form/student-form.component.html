@@ -1,0 +1,154 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEditMode() ? 'تعديل بيانات طالب' : 'إضافة طالب جديد' }}</h2>
+  </div>
+  <a routerLink="/students" class="btn btn-outline">→ عودة للقائمة</a>
+</div>
+
+<div class="card form-card">
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h3 class="section-title">بيانات الحساب</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="name">الاسم الكامل</label>
+          <input id="name" type="text" formControlName="name" class="form-control" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <div class="form-error">الاسم مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">البريد الإلكتروني</label>
+          <input id="email" type="email" formControlName="email" class="form-control" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <div class="form-error">بريد إلكتروني صحيح مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">رقم الهاتف</label>
+          <input id="phone" type="text" formControlName="phone" class="form-control" placeholder="اختياري" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">كلمة المرور</label>
+          <input id="password" type="password" formControlName="password" class="form-control"
+                 [placeholder]="isEditMode() ? 'اتركه فارغاً لعدم التغيير' : 'اتركه فارغاً لتوليد كلمة مرور تلقائياً'" />
+        </div>
+      </div>
+
+      <h3 class="section-title">البيانات الدراسية</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="student_number">رقم الطالب</label>
+          <input id="student_number" type="text" formControlName="student_number" class="form-control" />
+          @if (form.controls.student_number.invalid && form.controls.student_number.touched) {
+            <div class="form-error">رقم الطالب مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gender">الجنس</label>
+          <select id="gender" formControlName="gender" class="form-control">
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="grade_level_id">الصف الدراسي</label>
+          <select id="grade_level_id" formControlName="grade_level_id" class="form-control">
+            <option [ngValue]="null">بدون تحديد</option>
+            @for (grade of gradeLevels(); track grade.id) {
+              <option [ngValue]="grade.id">{{ grade.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="section_id">الفصل (الشعبة)</label>
+          <select id="section_id" formControlName="section_id" class="form-control" [disabled]="!form.controls.grade_level_id.value">
+            <option [ngValue]="null">بدون تحديد</option>
+            @for (section of sections(); track section.id) {
+              <option [ngValue]="section.id">{{ section.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="birth_date">تاريخ الميلاد</label>
+          <input id="birth_date" type="date" formControlName="birth_date" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="enrollment_date">تاريخ الالتحاق</label>
+          <input id="enrollment_date" type="date" formControlName="enrollment_date" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="national_id">الرقم الوطني (اختياري)</label>
+          <input id="national_id" type="text" formControlName="national_id" class="form-control" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="status">حالة القيد</label>
+          <select id="status" formControlName="status" class="form-control">
+            <option value="active">نشط</option>
+            <option value="transferred">منقول</option>
+            <option value="graduated">متخرج</option>
+            <option value="suspended">موقوف</option>
+          </select>
+        </div>
+
+        <div class="form-group form-grid-full">
+          <label class="form-label" for="address">العنوان</label>
+          <textarea id="address" formControlName="address" class="form-control" rows="2"></textarea>
+        </div>
+
+        @if (isEditMode()) {
+          <div class="form-group form-grid-full">
+            <label class="checkbox-chip" [class.checked]="form.controls.is_active.value">
+              <input type="checkbox" formControlName="is_active" />
+              الحساب نشط (يستطيع تسجيل الدخول)
+            </label>
+          </div>
+        }
+      </div>
+
+      @if (showGuardianFields()) {
+        <h3 class="section-title">بيانات ولي الأمر (اختياري)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="guardian_name">اسم ولي الأمر</label>
+            <input id="guardian_name" type="text" formControlName="guardian_name" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="guardian_phone">رقم هاتف ولي الأمر</label>
+            <input id="guardian_phone" type="text" formControlName="guardian_phone" class="form-control" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="guardian_relation">صلة القرابة</label>
+            <input id="guardian_relation" type="text" formControlName="guardian_relation" class="form-control" placeholder="مثال: الأب" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="guardian_job">مهنة ولي الأمر (اختياري)</label>
+            <input id="guardian_job" type="text" formControlName="guardian_job" class="form-control" />
+          </div>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+        </button>
+        <a routerLink="/students" class="btn btn-outline">إلغاء</a>
+      </div>
+    </form>
+  }
+</div>

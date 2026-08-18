@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: school-management-api
+    runtime: php
+    plan: free
+    rootDir: backend
+    buildCommand: composer install --no-dev --optimize-autoloader && php artisan config:cache
+    startCommand: php artisan migrate --force && php artisan db:seed --force && php artisan serve --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: DB_DATABASE
+        value: /opt/render/project/src/backend/database/database.sqlite
+      - key: SESSION_DRIVER
+        value: file
+      - key: FRONTEND_URL
+        sync: false

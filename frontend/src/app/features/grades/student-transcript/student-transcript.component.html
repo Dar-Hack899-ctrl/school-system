@@ -1,0 +1,93 @@
+<div class="page-header no-print">
+  <div>
+    <h2>كشف درجات طالب</h2>
+    <p class="text-muted">ابحث عن طالب لعرض كشف درجاته الكامل لفصل دراسي</p>
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="ابحث بالاسم أو رقم الطالب..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+      @if (searchResults().length > 0) {
+        <div class="search-dropdown">
+          @for (student of searchResults(); track student.id) {
+            <div class="search-result-item" (click)="selectStudent(student)">
+              {{ student.user.name }} <span class="text-muted text-sm">({{ student.student_number }})</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <select class="form-control filter-select" [ngModel]="selectedSemesterId()" (ngModelChange)="onSemesterChange($event)">
+      @for (semester of semesters(); track semester.id) {
+        <option [ngValue]="semester.id">{{ semester.name }}</option>
+      }
+    </select>
+
+    @if (transcript()) {
+      <button type="button" class="btn btn-outline" (click)="print()">🖨️ طباعة</button>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="text-muted">جارٍ التحميل...</p>
+} @else {
+  @if (transcript(); as t) {
+    <div class="card transcript-sheet">
+      <header class="transcript-header">
+        <h3>كشف درجات</h3>
+        <div class="transcript-meta">
+          <div><strong>الطالب:</strong> {{ t.student_name }}</div>
+          <div><strong>رقم الطالب:</strong> {{ t.student_number }}</div>
+        </div>
+      </header>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>المادة</th>
+            <th>تفاصيل التقييمات</th>
+            <th>النسبة النهائية</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (subject of t.subjects; track subject.subject_id) {
+            <tr>
+              <td class="teacher-name">{{ subject.subject_name }}</td>
+              <td>
+                @for (entry of subject.entries; track entry.exam_type.name) {
+                  <div class="entry-line">
+                    {{ entry.exam_type.name }}: {{ entry.score }} / {{ entry.max_score }}
+                  </div>
+                }
+              </td>
+              <td>
+                <span class="badge" [class]="gradeClass(subject.final_percentage)">
+                  {{ subject.final_percentage ?? '—' }}{{ subject.final_percentage !== null ? '%' : '' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <footer class="transcript-footer">
+        <span>المعدل العام:</span>
+        <span class="overall-average" [class]="gradeClass(t.overall_average)">
+          {{ t.overall_average ?? '—' }}{{ t.overall_average !== null ? '%' : '' }}
+        </span>
+      </footer>
+    </div>
+  } @else if (selectedStudent()) {
+    <p class="text-muted">لا توجد درجات مسجّلة لهذا الطالب في هذا الفصل الدراسي بعد.</p>
+  }
+}

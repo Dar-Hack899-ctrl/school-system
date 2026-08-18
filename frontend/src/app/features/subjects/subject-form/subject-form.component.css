@@ -1,0 +1,19 @@
+.form-card { max-width: 640px; }
+
+.color-picker {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s;
+
+  &:hover { transform: scale(1.1); }
+  &.selected { border-color: var(--color-text); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-text); }
+}

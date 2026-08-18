@@ -1,0 +1,62 @@
+<div class="page-header">
+  <div>
+    <h2>المواد الدراسية</h2>
+    <p class="text-muted">إدارة المواد الدراسية وربطها بالمعلمين والصفوف</p>
+  </div>
+  <a routerLink="/subjects/new" class="btn btn-primary">+ إضافة مادة</a>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <input
+      type="text"
+      class="form-control search-input"
+      placeholder="ابحث بالاسم أو الرمز..."
+      [ngModel]="search()"
+      (ngModelChange)="onSearchChange($event)"
+    />
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (subjects().length === 0) {
+    <p class="text-muted">لا توجد مواد مطابقة.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>المادة</th>
+          <th>الرمز</th>
+          <th>عدد المعلمين</th>
+          <th>الحالة</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (subject of subjects(); track subject.id) {
+          <tr>
+            <td>
+              <span class="color-dot" [style.background]="subject.color || '#94a3b8'"></span>
+              {{ subject.name }}
+            </td>
+            <td>{{ subject.code }}</td>
+            <td>{{ subject.teachers_count ?? '—' }}</td>
+            <td>
+              @if (subject.is_active) {
+                <span class="badge badge-success">نشطة</span>
+              } @else {
+                <span class="badge badge-muted">معطّلة</span>
+              }
+            </td>
+            <td class="actions">
+              <a [routerLink]="['/subjects', subject.id, 'edit']" class="btn btn-outline btn-sm">تعديل</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="remove(subject)">حذف</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <app-pagination [currentPage]="currentPage()" [lastPage]="lastPage()" [total]="total()" (pageChange)="onPageChange($event)" />
+  }
+</div>

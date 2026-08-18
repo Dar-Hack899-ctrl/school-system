@@ -1,0 +1,55 @@
+<div class="grid-wrapper">
+  <table class="timetable-grid">
+    <thead>
+      <tr>
+        <th class="time-col">الحصة</th>
+        @for (day of weekDays; track day.value) {
+          <th>{{ day.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (slot of sortedSlots; track slot.id) {
+        @if (slot.is_break) {
+          <tr class="break-row">
+            <td class="time-col">
+              <div class="slot-label">{{ slot.label }}</div>
+              <div class="slot-time">{{ slot.start_time }} - {{ slot.end_time }}</div>
+            </td>
+            <td [attr.colspan]="weekDays.length" class="break-cell">🕑 {{ slot.label }}</td>
+          </tr>
+        } @else {
+          <tr>
+            <td class="time-col">
+              <div class="slot-label">حصة {{ slot.period_number }}</div>
+              <div class="slot-time">{{ slot.start_time }} - {{ slot.end_time }}</div>
+            </td>
+            @for (day of weekDays; track day.value) {
+              @let entry = entryFor(day.value, slot.id);
+              <td
+                class="grid-cell"
+                [class.filled]="entry"
+                [class.clickable]="editable"
+                [class.locked]="entry?.is_locked"
+                (click)="onCellClick(day.value, slot)"
+              >
+                @if (entry) {
+                  <div class="cell-subject" [style.color]="entry.subject?.color || 'inherit'">
+                    {{ entry.subject?.name }}
+                    @if (entry.is_locked) { <span class="lock-icon" title="مُثبَّتة يدوياً">📌</span> }
+                  </div>
+                  <div class="cell-teacher">{{ entry.teacher?.name }}</div>
+                  @if (entry.section) {
+                    <div class="cell-section">{{ entry.section.name }}</div>
+                  }
+                } @else if (editable) {
+                  <span class="add-placeholder">+</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

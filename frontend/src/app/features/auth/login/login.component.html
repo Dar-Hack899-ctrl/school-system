@@ -1,0 +1,68 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <h1>نظام إدارة المدرسة</h1>
+      <p class="text-muted">سجّل الدخول للمتابعة إلى لوحة التحكم</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="email">البريد الإلكتروني</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="form-control"
+          [class.is-invalid]="email.invalid && email.touched"
+          placeholder="example@school.test"
+          autocomplete="username"
+        />
+        @if (email.invalid && email.touched) {
+          <div class="form-error">
+            @if (email.errors?.['required']) { البريد الإلكتروني مطلوب }
+            @if (email.errors?.['email']) { صيغة البريد الإلكتروني غير صحيحة }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">كلمة المرور</label>
+        <div class="password-wrapper">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            class="form-control"
+            [class.is-invalid]="password.invalid && password.touched"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+          <button type="button" class="toggle-password" (click)="showPassword.set(!showPassword())">
+            {{ showPassword() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        @if (password.invalid && password.touched) {
+          <div class="form-error">كلمة المرور مطلوبة (6 أحرف على الأقل)</div>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert-error">{{ errorMessage() }}</div>
+      }
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+        @if (loading()) { جارٍ تسجيل الدخول... } @else { تسجيل الدخول }
+      </button>
+    </form>
+
+    <div class="demo-accounts">
+      <p class="text-muted text-sm">حسابات تجريبية للاختبار السريع:</p>
+      <div class="demo-buttons">
+        <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo('admin')">مدير النظام</button>
+        <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo('staff')">الإدارة</button>
+        <button type="button" class="btn btn-outline btn-sm" (click)="fillDemo('teacher')">معلم</button>
+      </div>
+    </div>
+  </div>
+</div>

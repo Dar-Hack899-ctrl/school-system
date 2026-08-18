@@ -1,0 +1,11 @@
+@if (state(); as s) {
+  <div class="modal-backdrop" (click)="respond(false)">
+    <div class="confirm-panel" (click)="$event.stopPropagation()">
+      <p>{{ s.message }}</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" (click)="respond(false)">إلغاء</button>
+        <button type="button" class="btn btn-danger" (click)="respond(true)">تأكيد</button>
+      </div>
+    </div>
+  </div>
+}

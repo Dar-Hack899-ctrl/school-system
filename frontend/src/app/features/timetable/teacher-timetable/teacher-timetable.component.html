@@ -1,0 +1,26 @@
+<div class="page-header">
+  <div>
+    <h2>جدول المعلم الأسبوعي</h2>
+    <p class="text-muted">عرض الحصص الأسبوعية لأي معلم وإجمالي عبئه الحالي</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <select class="form-control filter-select" [ngModel]="selectedTeacherId()" (ngModelChange)="onTeacherChange($event)">
+      @for (teacher of teachers(); track teacher.id) {
+        <option [value]="teacher.id">{{ teacher.user.name }}</option>
+      }
+    </select>
+
+    @if (timetable()) {
+      <span class="badge badge-info load-badge">العبء الأسبوعي: {{ timetable()!.weekly_load }} حصة</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (timetable()) {
+    <app-timetable-grid [timeSlots]="timetable()!.time_slots" [entries]="timetable()!.entries" [editable]="false" />
+  }
+</div>

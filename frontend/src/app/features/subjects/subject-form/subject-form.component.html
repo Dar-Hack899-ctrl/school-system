@@ -1,0 +1,61 @@
+<div class="page-header">
+  <div>
+    <h2>{{ isEditMode() ? 'تعديل مادة دراسية' : 'إضافة مادة دراسية' }}</h2>
+  </div>
+  <a routerLink="/subjects" class="btn btn-outline">→ عودة للقائمة</a>
+</div>
+
+<div class="card form-card">
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="name">اسم المادة</label>
+          <input id="name" type="text" formControlName="name" class="form-control" placeholder="مثال: الرياضيات" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <div class="form-error">اسم المادة مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="code">رمز المادة</label>
+          <input id="code" type="text" formControlName="code" class="form-control" placeholder="مثال: MATH" />
+          @if (form.controls.code.invalid && form.controls.code.touched) {
+            <div class="form-error">رمز المادة مطلوب</div>
+          }
+        </div>
+
+        <div class="form-group form-grid-full">
+          <label class="form-label">لون التمييز</label>
+          <div class="color-picker">
+            @for (color of colors; track color) {
+              <button
+                type="button"
+                class="color-swatch"
+                [class.selected]="form.controls.color.value === color"
+                [style.background]="color"
+                (click)="pickColor(color)"
+              ></button>
+            }
+          </div>
+        </div>
+
+        <div class="form-group form-grid-full">
+          <label class="checkbox-chip" [class.checked]="form.controls.is_active.value">
+            <input type="checkbox" formControlName="is_active" />
+            المادة نشطة (تظهر في خطط الصفوف والجدولة)
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'جارٍ الحفظ...' : 'حفظ' }}
+        </button>
+        <a routerLink="/subjects" class="btn btn-outline">إلغاء</a>
+      </div>
+    </form>
+  }
+</div>

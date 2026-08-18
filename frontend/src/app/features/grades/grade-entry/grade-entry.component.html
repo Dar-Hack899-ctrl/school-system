@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div>
+    <h2>رصد الدرجات</h2>
+    <p class="text-muted">اختر الفصل والمادة ونوع التقييم، ثم أدخل درجة كل طالب</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="form-grid selectors-grid">
+    <div class="form-group">
+      <label class="form-label">الفصل</label>
+      <select class="form-control" [ngModel]="selectedSectionId()" (ngModelChange)="selectedSectionId.set($event)">
+        @for (section of sections(); track section.id) {
+          <option [ngValue]="section.id">{{ section.full_name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">المادة</label>
+      <select class="form-control" [ngModel]="selectedSubjectId()" (ngModelChange)="selectedSubjectId.set($event)">
+        @for (subject of subjects(); track subject.id) {
+          <option [ngValue]="subject.id">{{ subject.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">الفصل الدراسي</label>
+      <select class="form-control" [ngModel]="selectedSemesterId()" (ngModelChange)="selectedSemesterId.set($event)">
+        @for (semester of semesters(); track semester.id) {
+          <option [ngValue]="semester.id">{{ semester.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">نوع التقييم</label>
+      <select class="form-control" [ngModel]="selectedExamTypeId()" (ngModelChange)="selectedExamTypeId.set($event)">
+        @for (examType of examTypes(); track examType.id) {
+          <option [ngValue]="examType.id">{{ examType.name }} ({{ examType.weight_percent }}%)</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">الدرجة العظمى</label>
+      <input type="number" class="form-control" [ngModel]="maxScore()" (ngModelChange)="maxScore.set($event)" min="1" />
+    </div>
+
+    <div class="form-group load-btn-group">
+      <button type="button" class="btn btn-outline btn-block" [disabled]="!canLoad()" (click)="loadGrades()">
+        تحميل كشف الطلاب
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (rows().length > 0) {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>رقم الطالب</th>
+          <th>الدرجة (من {{ maxScore() }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.student_id) {
+          <tr>
+            <td class="teacher-name">{{ row.student_name }}</td>
+            <td>{{ row.student_number }}</td>
+            <td>
+              <input
+                type="number"
+                class="form-control score-input"
+                [ngModel]="row.score"
+                (ngModelChange)="updateScore(row.student_id, $event)"
+                [max]="maxScore()"
+                min="0"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+        {{ saving() ? 'جارٍ الحفظ...' : 'حفظ الدرجات' }}
+      </button>
+    </div>
+  }
+</div>

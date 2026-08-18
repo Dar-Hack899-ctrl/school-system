@@ -1,0 +1,13 @@
+@if (open) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal-panel" [style.max-width]="maxWidth" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>{{ title }}</h3>
+        <button type="button" class="modal-close" (click)="close()" aria-label="إغلاق">✕</button>
+      </header>
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
+}

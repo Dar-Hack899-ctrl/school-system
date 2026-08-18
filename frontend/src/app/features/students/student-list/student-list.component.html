@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div>
+    <h2>الطلاب</h2>
+    <p class="text-muted">إدارة بيانات الطلاب وتوزيعهم على الفصول</p>
+  </div>
+  <a routerLink="/students/new" class="btn btn-primary">+ إضافة طالب</a>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <input
+      type="text"
+      class="form-control search-input"
+      placeholder="ابحث بالاسم أو رقم الطالب..."
+      [ngModel]="search()"
+      (ngModelChange)="onSearchChange($event)"
+    />
+
+    <select class="form-control filter-select" (change)="onGradeLevelFilterChange($any($event.target).value)">
+      <option value="">كل الصفوف الدراسية</option>
+      @for (grade of gradeLevels(); track grade.id) {
+        <option [value]="grade.id">{{ grade.name }}</option>
+      }
+    </select>
+
+    <select class="form-control filter-select" (change)="onStatusFilterChange($any($event.target).value)">
+      <option value="">كل الحالات</option>
+      <option value="active">نشط</option>
+      <option value="transferred">منقول</option>
+      <option value="graduated">متخرج</option>
+      <option value="suspended">موقوف</option>
+    </select>
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (students().length === 0) {
+    <p class="text-muted">لا يوجد طلاب مطابقون.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>رقم الطالب</th>
+          <th>الفصل</th>
+          <th>الجنس</th>
+          <th>الحالة</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (student of students(); track student.id) {
+          <tr>
+            <td>
+              <div class="teacher-name">{{ student.user.name }}</div>
+              <div class="text-muted text-sm">{{ student.user.email }}</div>
+            </td>
+            <td>{{ student.student_number }}</td>
+            <td>{{ student.section?.full_name || '—' }}</td>
+            <td>{{ student.gender_label }}</td>
+            <td>
+              @switch (student.status) {
+                @case ('active') { <span class="badge badge-success">نشط</span> }
+                @case ('suspended') { <span class="badge badge-danger">موقوف</span> }
+                @case ('graduated') { <span class="badge badge-info">متخرج</span> }
+                @default { <span class="badge badge-muted">{{ statusLabels[student.status] }}</span> }
+              }
+            </td>
+            <td class="actions">
+              <a [routerLink]="['/students', student.id, 'edit']" class="btn btn-outline btn-sm">تعديل</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="remove(student)">حذف</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <app-pagination [currentPage]="currentPage()" [lastPage]="lastPage()" [total]="total()" (pageChange)="onPageChange($event)" />
+  }
+</div>

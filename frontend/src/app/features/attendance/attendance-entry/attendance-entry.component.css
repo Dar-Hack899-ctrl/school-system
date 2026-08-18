@@ -1,0 +1,29 @@
+.summary-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.status-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-btn {
+  border: 1.5px solid var(--color-border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover { border-color: var(--color-primary); }
+
+  &.active[data-status='present'] { background: var(--color-success-light); border-color: var(--color-success); color: #166534; }
+  &.active[data-status='absent'] { background: var(--color-danger-light); border-color: var(--color-danger); color: #991b1b; }
+  &.active[data-status='late'] { background: var(--color-warning-light); border-color: var(--color-warning); color: #854d0e; }
+  &.active[data-status='excused'] { background: #e0f2fe; border-color: var(--color-info); color: #075985; }
+}

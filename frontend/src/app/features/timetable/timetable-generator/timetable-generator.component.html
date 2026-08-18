@@ -1,0 +1,115 @@
+<div class="page-header">
+  <div>
+    <h2>توليد الجدول الدراسي تلقائياً</h2>
+    <p class="text-muted">توزيع الحصص على كل الفصول أسبوعياً مع مراعاة عدم تعارض المعلمين والفسحة</p>
+  </div>
+</div>
+
+<div class="generator-grid">
+  <div class="card">
+    <h3 class="section-title">إعدادات التوليد</h3>
+
+    <div class="form-group">
+      <label class="form-label" for="academic_year">السنة الدراسية</label>
+      <select id="academic_year" class="form-control" [ngModel]="selectedAcademicYearId()" (ngModelChange)="selectedAcademicYearId.set($event)">
+        <option [ngValue]="null" disabled>اختر السنة الدراسية</option>
+        @for (year of academicYears(); track year.id) {
+          <option [ngValue]="year.id">{{ year.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">النطاق</label>
+      <div class="scope-options">
+        <label class="radio-option">
+          <input type="radio" name="scope" [checked]="scopeMode() === 'all'" (change)="scopeMode.set('all')" />
+          كل الفصول (من الأول الأساسي حتى الثالث الثانوي)
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="scope" [checked]="scopeMode() === 'specific'" (change)="scopeMode.set('specific')" />
+          فصول محددة فقط
+        </label>
+      </div>
+    </div>
+
+    @if (scopeMode() === 'specific') {
+      <div class="form-group">
+        <label class="form-label">اختر الفصول</label>
+        <div class="checkbox-list sections-list">
+          @for (section of sections(); track section.id) {
+            <label class="checkbox-chip" [class.checked]="selectedSectionIds().has(section.id)">
+              <input type="checkbox" [checked]="selectedSectionIds().has(section.id)" (change)="toggleSection(section.id)" />
+              {{ section.full_name }}
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="form-group">
+      <label class="checkbox-chip" [class.checked]="regenerate()">
+        <input type="checkbox" [checked]="regenerate()" (change)="regenerate.set(!regenerate())" />
+        إعادة التوليد (حذف الحصص غير المُثبَّتة يدوياً وتوزيعها من جديد)
+      </label>
+      <p class="text-muted text-sm hint">
+        الحصص المُثبَّتة يدوياً (📌) لن تُمس أبداً بغض النظر عن هذا الخيار.
+      </p>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" [disabled]="generating()" (click)="generate()">
+      {{ generating() ? 'جارٍ التوليد...' : '⚡ توليد الجدول الآن' }}
+    </button>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title">نتيجة آخر عملية توليد</h3>
+
+    @if (!result()) {
+      <p class="text-muted">لم تُنفَّذ عملية توليد بعد في هذه الجلسة.</p>
+    } @else {
+      <div class="result-summary" [class.success]="result()!.unplaced.length === 0">
+        <div class="result-stat">
+          <span class="result-number">{{ result()!.created_count }}</span>
+          <span class="text-muted text-sm">حصة تم توزيعها بنجاح</span>
+        </div>
+        @if (result()!.unplaced.length > 0) {
+          <div class="result-stat">
+            <span class="result-number warning">{{ result()!.unplaced.length }}</span>
+            <span class="text-muted text-sm">مادة لم تُجدوَل بالكامل</span>
+          </div>
+        }
+      </div>
+
+      @if (result()!.unplaced.length > 0) {
+        <table class="data-table unplaced-table">
+          <thead>
+            <tr>
+              <th>الفصل</th>
+              <th>المادة</th>
+              <th>السبب</th>
+              <th>الحصص الناقصة</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of result()!.unplaced; track item.section_id + '-' + item.subject_id) {
+              <tr>
+                <td>{{ item.section_name }}</td>
+                <td>{{ item.subject_name }}</td>
+                <td class="text-muted text-sm">{{ item.reason }}</td>
+                <td>{{ item.periods_missing }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="text-muted text-sm">
+          يمكنك إضافة معلم إضافي لهذه المواد ثم إعادة التوليد، أو إضافة الحصص الناقصة يدوياً من شاشة جدول الفصل.
+        </p>
+      } @else {
+        <p class="alert alert-success">تم توزيع كل الحصص بنجاح بدون أي تعارض 🎉</p>
+      }
+
+      <a routerLink="/timetable/section" class="btn btn-outline">عرض جدول فصل معيّن ←</a>
+    }
+  </div>
+</div>

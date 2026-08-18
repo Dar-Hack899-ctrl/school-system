@@ -1,0 +1,181 @@
+<div class="page-header">
+  <div>
+    <h2>{{ welcomeMessage() }}، {{ currentUser()?.name }} 👋</h2>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="text-muted">جارٍ تحميل الإحصائيات...</p>
+} @else {
+
+  <!-- ===================== لوحة الإدارة (admin/staff) ===================== -->
+  @if (adminStats; as s) {
+    <div class="stats-grid">
+      <a routerLink="/students" class="stat-card">
+        <span class="stat-icon">🎓</span>
+        <span class="stat-number">{{ s.students_count }}</span>
+        <span class="stat-label">إجمالي الطلاب</span>
+      </a>
+      <a routerLink="/teachers" class="stat-card">
+        <span class="stat-icon">👩‍🏫</span>
+        <span class="stat-number">{{ s.teachers_count }}</span>
+        <span class="stat-label">إجمالي المعلمين</span>
+      </a>
+      <a routerLink="/sections" class="stat-card">
+        <span class="stat-icon">🏫</span>
+        <span class="stat-number">{{ s.sections_count }}</span>
+        <span class="stat-label">الفصول الدراسية</span>
+      </a>
+      <a routerLink="/subjects" class="stat-card">
+        <span class="stat-icon">📚</span>
+        <span class="stat-number">{{ s.subjects_count }}</span>
+        <span class="stat-label">المواد الدراسية</span>
+      </a>
+    </div>
+
+    <div class="secondary-grid">
+      <div class="card">
+        <h3 class="section-title">حضور اليوم</h3>
+        @if (s.today_attendance.marked === 0) {
+          <p class="text-muted">لم يُسجَّل حضور لأي فصل اليوم بعد.</p>
+          <a routerLink="/attendance" class="btn btn-outline btn-sm">تسجيل الحضور الآن</a>
+        } @else {
+          <div class="attendance-today">
+            <span class="badge" [class]="rateClass(s.today_attendance.rate)">{{ s.today_attendance.rate }}%</span>
+            <span class="text-muted text-sm">
+              {{ s.today_attendance.present }} حاضر من أصل {{ s.today_attendance.marked }} طالب سُجِّل حضورهم
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">النشاط الأخير</h3>
+        <p><strong>{{ s.grades_entered_this_week }}</strong> <span class="text-muted">درجة أُدخلت خلال آخر 7 أيام</span></p>
+        <a routerLink="/timetable" class="btn btn-outline btn-sm">توليد/مراجعة الجدول الدراسي</a>
+      </div>
+    </div>
+  }
+
+  <!-- ===================== لوحة المعلم ===================== -->
+  @if (teacherStats; as s) {
+    <div class="stats-grid">
+      <div class="stat-card static">
+        <span class="stat-icon">📅</span>
+        <span class="stat-number">{{ s.weekly_load }}</span>
+        <span class="stat-label">حصة أسبوعياً</span>
+      </div>
+      <div class="stat-card static">
+        <span class="stat-icon">🏫</span>
+        <span class="stat-number">{{ s.sections_taught }}</span>
+        <span class="stat-label">فصل تُدرِّسه</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">جدول اليوم</h3>
+      @if (s.today_schedule.length === 0) {
+        <p class="text-muted">لا توجد حصص لك اليوم 🎉</p>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr><th>الحصة</th><th>الوقت</th><th>المادة</th><th>الفصل</th></tr>
+          </thead>
+          <tbody>
+            @for (cls of s.today_schedule; track cls.period) {
+              <tr>
+                <td>{{ cls.period }}</td>
+                <td>{{ cls.time }}</td>
+                <td class="teacher-name">{{ cls.subject }}</td>
+                <td>{{ cls.section }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+
+  <!-- ===================== لوحة الطالب ===================== -->
+  @if (studentStats; as s) {
+    <div class="stats-grid">
+      <div class="stat-card static">
+        <span class="stat-icon">✅</span>
+        <span class="stat-number">
+          <span class="badge" [class]="rateClass(s.attendance_rate)">{{ s.attendance_rate ?? '—' }}%</span>
+        </span>
+        <span class="stat-label">نسبة حضوري</span>
+      </div>
+      @if (s.section_name) {
+        <div class="stat-card static">
+          <span class="stat-icon">🏫</span>
+          <span class="stat-number small">{{ s.section_name }}</span>
+          <span class="stat-label">فصلي</span>
+        </div>
+      }
+    </div>
+
+    <div class="secondary-grid">
+      <div class="card">
+        <h3 class="section-title">جدول اليوم</h3>
+        @if (s.today_schedule.length === 0) {
+          <p class="text-muted">لا توجد حصص اليوم 🎉</p>
+        } @else {
+          <table class="data-table">
+            <thead><tr><th>الحصة</th><th>الوقت</th><th>المادة</th><th>المعلم</th></tr></thead>
+            <tbody>
+              @for (cls of s.today_schedule; track cls.period) {
+                <tr>
+                  <td>{{ cls.period }}</td>
+                  <td>{{ cls.time }}</td>
+                  <td class="teacher-name">{{ cls.subject }}</td>
+                  <td>{{ cls.teacher }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">آخر الدرجات</h3>
+        @if (s.recent_grades.length === 0) {
+          <p class="text-muted">لا توجد درجات مُدخلة بعد.</p>
+        } @else {
+          <div class="recent-grades-list">
+            @for (g of s.recent_grades; track g.subject + g.exam_type) {
+              <div class="grade-row">
+                <div>
+                  <div class="teacher-name">{{ g.subject }}</div>
+                  <div class="text-muted text-sm">{{ g.exam_type }}</div>
+                </div>
+                <span class="badge" [class]="rateClass(g.percentage)">{{ g.score }}/{{ g.max_score }}</span>
+              </div>
+            }
+          </div>
+        }
+        <a routerLink="/grades/transcript" class="btn btn-outline btn-sm">عرض كشف الدرجات الكامل</a>
+      </div>
+    </div>
+  }
+
+  <!-- ===================== لوحة ولي الأمر ===================== -->
+  @if (parentStats; as s) {
+    <div class="card">
+      <h3 class="section-title">أبنائي</h3>
+      @if (s.children.length === 0) {
+        <p class="text-muted">لا يوجد أبناء مرتبطون بهذا الحساب بعد.</p>
+      } @else {
+        <div class="children-grid">
+          @for (child of s.children; track child.id) {
+            <div class="child-card">
+              <div class="teacher-name">{{ child.name }}</div>
+              <div class="text-muted text-sm">{{ child.section || 'بدون فصل' }}</div>
+              <span class="badge" [class]="rateClass(child.attendance_rate)">حضور {{ child.attendance_rate }}%</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+}

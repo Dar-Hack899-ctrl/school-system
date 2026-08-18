@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <h2>طلاب فصل {{ section()?.full_name }}</h2>
+    <p class="text-muted">
+      {{ currentStudents().length }} / {{ section()?.capacity }} طالب
+      — المقاعد المتاحة: {{ availableSeats }}
+    </p>
+  </div>
+  <a routerLink="/sections" class="btn btn-outline">→ عودة للفصول</a>
+</div>
+
+<div class="students-grid">
+  <!-- إضافة طلاب -->
+  <div class="card">
+    <h3 class="section-title">إضافة طلاب لهذا الفصل</h3>
+    <input
+      type="text"
+      class="form-control search-input"
+      placeholder="ابحث بالاسم أو رقم الطالب..."
+      [ngModel]="searchTerm()"
+      (ngModelChange)="onSearchChange($event)"
+    />
+
+    @if (searching()) {
+      <p class="text-muted text-sm">جارٍ البحث...</p>
+    } @else if (searchTerm() && searchResults().length === 0) {
+      <p class="text-muted text-sm">لا توجد نتائج مطابقة (أو الطالب موجود بالفعل في الفصل).</p>
+    }
+
+    @if (searchResults().length > 0) {
+      <div class="search-results">
+        @for (student of searchResults(); track student.id) {
+          <label class="checkbox-chip" [class.checked]="selectedToAdd().has(student.id)">
+            <input type="checkbox" [checked]="selectedToAdd().has(student.id)" (change)="toggleSelect(student.id)" />
+            {{ student.user.name }}
+            <span class="text-muted text-sm">({{ student.student_number }})</span>
+            @if (student.section) {
+              <span class="badge badge-warning">حالياً في {{ student.section.full_name }}</span>
+            }
+          </label>
+        }
+      </div>
+
+      <button type="button" class="btn btn-primary" [disabled]="saving() || selectedToAdd().size === 0" (click)="addSelected()">
+        {{ saving() ? 'جارٍ الإضافة...' : 'إضافة المحدَّدين (' + selectedToAdd().size + ')' }}
+      </button>
+    }
+  </div>
+
+  <!-- طلاب الفصل الحاليون -->
+  <div class="card">
+    <h3 class="section-title">طلاب الفصل الحاليون</h3>
+
+    @if (loading()) {
+      <p class="text-muted">جارٍ التحميل...</p>
+    } @else if (currentStudents().length === 0) {
+      <p class="text-muted">لا يوجد طلاب في هذا الفصل بعد.</p>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>رقم الطالب</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of currentStudents(); track student.id) {
+            <tr>
+              <td>{{ student.user.name }}</td>
+              <td>{{ student.student_number }}</td>
+              <td class="actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="removeFromSection(student)">نقل خارج الفصل</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

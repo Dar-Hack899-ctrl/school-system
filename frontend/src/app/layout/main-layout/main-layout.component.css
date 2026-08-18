@@ -1,0 +1,127 @@
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== الشريط الجانبي ===== */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease;
+}
+
+.sidebar-collapsed .sidebar {
+  width: 76px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px;
+  font-weight: 700;
+  font-size: 17px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-icon { font-size: 24px; }
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #cbd5e1;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+
+  &.active {
+    background: var(--color-primary);
+    color: #fff;
+  }
+}
+
+.nav-icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+
+/* ===== المنطقة الرئيسية ===== */
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  padding: 6px;
+  border-radius: 8px;
+
+  &:hover { background: #f1f5f9; }
+}
+
+.topbar-spacer { flex: 1; }
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.user-name { font-weight: 600; font-size: 14px; }
+
+.content {
+  flex: 1;
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .sidebar { position: fixed; z-index: 20; height: 100vh; }
+  .user-info { display: none; }
+}
+
+/* عند طباعة أي شاشة (مثل كشف الدرجات) يُخفى الشريط الجانبي والرأس تلقائياً */
+@media print {
+  .sidebar, .topbar { display: none !important; }
+  .content { padding: 0; }
+}

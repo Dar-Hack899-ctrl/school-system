@@ -1,0 +1,52 @@
+<div class="page-header">
+  <div>
+    <h2>الصفوف والفصول الدراسية</h2>
+    <p class="text-muted">إدارة الفصول (الشعب) من الأول الأساسي حتى الثالث الثانوي</p>
+  </div>
+  <a routerLink="/sections/new" class="btn btn-primary">+ إضافة فصل</a>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <select class="form-control filter-select" (change)="onGradeLevelFilterChange($any($event.target).value)">
+      <option value="">كل الصفوف الدراسية</option>
+      @for (grade of gradeLevels(); track grade.id) {
+        <option [value]="grade.id">{{ grade.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (sections().length === 0) {
+    <p class="text-muted">لا توجد فصول مطابقة.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الفصل</th>
+          <th>عدد الطلاب</th>
+          <th>السعة</th>
+          <th>المعلم المشرف</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of sections(); track section.id) {
+          <tr>
+            <td class="section-name">{{ section.full_name }}</td>
+            <td>{{ section.students_count ?? 0 }}</td>
+            <td>{{ section.capacity }}</td>
+            <td>{{ section.homeroom_teacher?.user?.name || '—' }}</td>
+            <td class="actions">
+              <a [routerLink]="['/sections', section.id, 'students']" class="btn btn-outline btn-sm">الطلاب</a>
+              <a [routerLink]="['/sections', section.id, 'edit']" class="btn btn-outline btn-sm">تعديل</a>
+              <a [routerLink]="['/timetable/section', section.id]" class="btn btn-outline btn-sm">الجدول</a>
+              <button type="button" class="btn btn-danger btn-sm" (click)="remove(section)">حذف</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

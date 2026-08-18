@@ -1,0 +1,49 @@
+<div class="page-header">
+  <div>
+    <h2>ترتيب الطلاب حسب المعدل العام</h2>
+    <p class="text-muted">مرتَّب تنازلياً حسب المعدل العام لكل المواد في الفصل الدراسي المختار</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <select class="form-control filter-select" [ngModel]="selectedSectionId()" (ngModelChange)="selectedSectionId.set($event); onChange()">
+      @for (section of sections(); track section.id) {
+        <option [ngValue]="section.id">{{ section.full_name }}</option>
+      }
+    </select>
+
+    <select class="form-control filter-select" [ngModel]="selectedSemesterId()" (ngModelChange)="selectedSemesterId.set($event); onChange()">
+      @for (semester of semesters(); track semester.id) {
+        <option [ngValue]="semester.id">{{ semester.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <p class="text-muted">جارٍ التحميل...</p>
+  } @else if (rows().length === 0) {
+    <p class="text-muted">لا توجد درجات كافية لحساب الترتيب بعد.</p>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الترتيب</th>
+          <th>الاسم</th>
+          <th>رقم الطالب</th>
+          <th>المعدل العام</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.student_id) {
+          <tr>
+            <td>{{ medalFor(row.rank) }} {{ row.rank }}</td>
+            <td class="teacher-name">{{ row.student_name }}</td>
+            <td>{{ row.student_number }}</td>
+            <td><strong>{{ row.overall_average }}%</strong></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

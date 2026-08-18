@@ -1,0 +1,45 @@
+<div class="app-shell" [class.sidebar-collapsed]="!sidebarOpen()">
+  <!-- الشريط الجانبي -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">🎓</span>
+      @if (sidebarOpen()) {
+        <span class="brand-text">نظام المدرسة</span>
+      }
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (item of visibleNavItems(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">{{ item.icon }}</span>
+          @if (sidebarOpen()) {
+            <span class="nav-label">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <div class="main-area">
+    <header class="topbar">
+      <button type="button" class="icon-btn" (click)="toggleSidebar()" aria-label="طي/فتح القائمة">
+        ☰
+      </button>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="user-menu">
+        <div class="user-info">
+          <span class="user-name">{{ currentUser()?.name }}</span>
+          <span class="user-role badge badge-info">{{ roleLabel() }}</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" (click)="logout()">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

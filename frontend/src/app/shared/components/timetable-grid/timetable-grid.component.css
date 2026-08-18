@@ -1,0 +1,93 @@
+.grid-wrapper {
+  overflow-x: auto;
+}
+
+.timetable-grid {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+
+  th {
+    background: #f8fafc;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  td {
+    border: 1px solid var(--color-border);
+    text-align: center;
+    padding: 6px;
+    height: 62px;
+    vertical-align: middle;
+  }
+}
+
+.time-col {
+  width: 110px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.slot-label { font-weight: 700; font-size: 12.5px; }
+.slot-time { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+
+.break-row td.break-cell {
+  background: repeating-linear-gradient(45deg, #fefce8, #fefce8 10px, #fef9c3 10px, #fef9c3 20px);
+  color: #854d0e;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.grid-cell {
+  transition: background 0.1s;
+}
+
+.grid-cell.filled {
+  background: #f0f9ff;
+}
+
+.grid-cell.locked {
+  background: #fdf4ff;
+}
+
+.grid-cell.clickable {
+  cursor: pointer;
+}
+
+.grid-cell.clickable:hover {
+  background: var(--color-primary-light);
+}
+
+.cell-subject {
+  font-weight: 700;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.lock-icon { font-size: 10px; }
+
+.cell-teacher {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.cell-section {
+  font-size: 10.5px;
+  color: var(--color-text-muted);
+  margin-top: 1px;
+}
+
+.add-placeholder {
+  color: #cbd5e1;
+  font-size: 18px;
+  font-weight: 300;
+}

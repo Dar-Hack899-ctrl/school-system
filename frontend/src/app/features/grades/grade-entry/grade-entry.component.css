@@ -1,0 +1,16 @@
+.selectors-grid {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 10px;
+}
+
+.load-btn-group {
+  align-self: flex-end;
+}
+
+.score-input {
+  max-width: 110px;
+}
+
+@media (max-width: 900px) {
+  .selectors-grid { grid-template-columns: 1fr 1fr; }
+}

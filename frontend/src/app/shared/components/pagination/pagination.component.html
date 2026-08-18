@@ -1,0 +1,10 @@
+@if (lastPage > 1) {
+  <div class="paginator">
+    <span class="paginator-total">الإجمالي: {{ total }}</span>
+    <div class="paginator-controls">
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="currentPage === 1" (click)="go(currentPage - 1)">‹ السابق</button>
+      <span class="paginator-pages">صفحة {{ currentPage }} من {{ lastPage }}</span>
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="currentPage === lastPage" (click)="go(currentPage + 1)">التالي ›</button>
+    </div>
+  </div>
+}
